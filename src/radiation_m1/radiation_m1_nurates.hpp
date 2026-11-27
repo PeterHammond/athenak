@@ -58,6 +58,11 @@ struct NuratesParams {
   bool use_WM_muon_ab;
   bool use_SemiAnalytical_NMS;
 
+  // (anti)muon decay ubar tables in device memory (empty if use_muon_decay=false)
+  Kokkos::View<const short*, DevMemSpace> mudec_ubar_mu;
+  Kokkos::View<const short*, DevMemSpace> mudec_ubar_amu;
+
+
   int eq_warmup_cycles;  // force use_equilibrium_distribution for the first
                          // this-many cycles on a fresh start, to avoid
                          // reconstructing the distribution from the floored,
@@ -757,6 +762,11 @@ void bns_nurates_wmuons(Real &nb, Real &temp, Real &yp, Real &yn, Real &mu_n, Re
       nurates_params.use_SemiAnalytical_NMS ? bns_nurates::NMS_SemiAnalytical
                                             : bns_nurates::NMS_KernelInterp;
 
+  // Table pointers
+  grey_op_params.kernel_pars.muon_decay_kernel_params.ubar_mu_table =
+      nurates_params.mudec_ubar_mu.data();
+  grey_op_params.kernel_pars.muon_decay_kernel_params.ubar_amu_table =
+      nurates_params.mudec_ubar_amu.data();
 
   // populate EOS quantities
   grey_op_params.eos_pars.nb = nb * unit_num_dens;  // [baryon/nm^3]

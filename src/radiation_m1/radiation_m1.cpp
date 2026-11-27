@@ -211,6 +211,26 @@ RadiationM1::RadiationM1(MeshBlockPack *ppack, ParameterInput *pin)
           pin->GetOrAddBoolean("bns_nurates", "use_WM_muon_ab", true);
       nurates_params.use_SemiAnalytical_NMS =
           pin->GetOrAddBoolean("bns_nurates", "use_SemiAnalytical_NMS", false);
+    
+      //Allocate and copy ubar tables for (anti)muon decay
+      if (nurates_params.use_muon_decay) {
+        namespace bn = bns_nurates;
+        constexpr int ntab = bn::MuonDecay_T_dims * bn::MuonDecay_mu_dims *
+                             bn::MuonDecay_w_mu_dims * bn::MuonDecay_w_e_dims;
+        Kokkos::View<short*, DevMemSpace> d_mu (
+            Kokkos::view_alloc(Kokkos::WithoutInitializing, "mudec_ubar_mu"),  ntab);
+        Kokkos::View<short*, DevMemSpace> d_amu(
+            Kokkos::view_alloc(Kokkos::WithoutInitializing, "mudec_ubar_amu"), ntab);
+        Kokkos::View<const short*, Kokkos::HostSpace,
+                     Kokkos::MemoryTraits<Kokkos::Unmanaged>>
+            h_mu (bn::muon_decay_ubar_int16_data,      ntab),
+            h_amu(bn::anti_muon_decay_ubar_int16_data, ntab);
+        Kokkos::deep_copy(d_mu,  h_mu);
+        Kokkos::deep_copy(d_amu, h_amu);
+        nurates_params.mudec_ubar_mu  = d_mu;
+        nurates_params.mudec_ubar_amu = d_amu;
+      }
+    
     }
 
     // Partially-equilibrated emissivity predictor. On by default: it is the scheme,
