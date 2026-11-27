@@ -53,10 +53,10 @@ struct NuratesParams {
 
   // Muon reactions
   bool use_muonic_beta;
-  bool use_inelastic_NMS;
+  bool use_inelastic_NMAS;
   bool use_muon_decay;
   bool use_WM_muon_ab;
-  bool use_SemiAnalytical_NMS;
+  bool use_SemiAnalytical_NMAS;
 
   // (anti)muon decay ubar tables in device memory (empty if use_muon_decay=false)
   Kokkos::View<const short*, DevMemSpace> mudec_ubar_mu;
@@ -285,7 +285,7 @@ void ComputeNuratesOpacities(Real &nb, Real &temp, Real &yp, Real &yn, Real &mu_
   grey_op_params.opacity_flags.use_iso = nurates_params.use_iso;
   grey_op_params.opacity_flags.use_inelastic_NEPS = nurates_params.use_inelastic_NEPS;
   grey_op_params.opacity_flags.use_muonic_beta = false;
-  grey_op_params.opacity_flags.use_inelastic_NMS = false;
+  grey_op_params.opacity_flags.use_inelastic_NMAS = false;
   grey_op_params.opacity_flags.use_muon_decay = false;
 
   // other flags
@@ -301,9 +301,9 @@ void ComputeNuratesOpacities(Real &nb, Real &temp, Real &yp, Real &yn, Real &mu_
           ? bns_nurates::BREM_GP19
           : (nurates_params.use_BRT_brem ? bns_nurates::BREM_BRT06
                                          : bns_nurates::BREM_HR98);
-  grey_op_params.opacity_pars.NMS_implementation =
-      nurates_params.use_SemiAnalytical_NMS ? bns_nurates::NMS_SemiAnalytical
-                                            : bns_nurates::NMS_KernelInterp;
+  grey_op_params.opacity_pars.NMAS_implementation =
+      nurates_params.use_SemiAnalytical_NMAS ? bns_nurates::NMAS_SemiAnalytical
+                                             : bns_nurates::NMAS_KernelInterp;
 
   // populate EOS quantities
   grey_op_params.eos_pars.nb = nb * unit_num_dens;  // [baryon/nm^3]
@@ -408,7 +408,7 @@ void ComputeNuratesOpacities(Real &nb, Real &temp, Real &yp, Real &yn, Real &mu_
                                               &grey_op_params);
 
     // NOTE ON THE NUMBER CHANNEL. bns_nurates' separated formalism carries no
-    // non-thermal NUMBER coefficients: NEPS and NMS redistribute neutrinos in
+    // non-thermal NUMBER coefficients: NEPS and NMAS redistribute neutrinos in
     // energy without creating or destroying them, so eta_0 and kappa_0_a are
     // thermal by construction (bns_nurates.hpp: "NEPS is not considered for
     // computation of number emissivity (eta_0) and absorsivity (kappa_0_a)").
@@ -741,7 +741,7 @@ void bns_nurates_wmuons(Real &nb, Real &temp, Real &yp, Real &yn, Real &mu_n, Re
   grey_op_params.opacity_flags.use_iso = nurates_params.use_iso;
   grey_op_params.opacity_flags.use_inelastic_NEPS = nurates_params.use_inelastic_NEPS;
   grey_op_params.opacity_flags.use_muonic_beta = nurates_params.use_muonic_beta;
-  grey_op_params.opacity_flags.use_inelastic_NMS = nurates_params.use_inelastic_NMS;
+  grey_op_params.opacity_flags.use_inelastic_NMAS = nurates_params.use_inelastic_NMAS;
   grey_op_params.opacity_flags.use_muon_decay = nurates_params.use_muon_decay;
 
   // other flags
@@ -758,9 +758,9 @@ void bns_nurates_wmuons(Real &nb, Real &temp, Real &yp, Real &yn, Real &mu_n, Re
           ? bns_nurates::BREM_GP19
           : (nurates_params.use_BRT_brem ? bns_nurates::BREM_BRT06
                                          : bns_nurates::BREM_HR98);
-  grey_op_params.opacity_pars.NMS_implementation =
-      nurates_params.use_SemiAnalytical_NMS ? bns_nurates::NMS_SemiAnalytical
-                                            : bns_nurates::NMS_KernelInterp;
+  grey_op_params.opacity_pars.NMAS_implementation =
+      nurates_params.use_SemiAnalytical_NMAS ? bns_nurates::NMAS_SemiAnalytical
+                                             : bns_nurates::NMAS_KernelInterp;
 
   // Table pointers
   grey_op_params.kernel_pars.muon_decay_kernel_params.ubar_mu_table =
@@ -895,7 +895,7 @@ void bns_nurates_wmuons(Real &nb, Real &temp, Real &yp, Real &yn, Real &mu_n, Re
     sigma_1_nut = opacities.kappa_a_th[id_nut] + opacities.kappa_a_non_th[id_nut];
     sigma_1_anut = opacities.kappa_a_th[id_anut] + opacities.kappa_a_non_th[id_anut];
 
-    // non-thermal (NEPS and NMS) energy absorption, same convention as sigma_1 above
+    // non-thermal (NEPS and NMAS) energy absorption, same convention as sigma_1 above
     sigma_1_non_th_nue = opacities.kappa_a_non_th[id_nue];
     sigma_1_non_th_anue = opacities.kappa_a_non_th[id_anue];
     sigma_1_non_th_num = opacities.kappa_a_non_th[id_num];
@@ -903,7 +903,7 @@ void bns_nurates_wmuons(Real &nb, Real &temp, Real &yp, Real &yn, Real &mu_n, Re
     sigma_1_non_th_nut = opacities.kappa_a_non_th[id_nut];
     sigma_1_non_th_anut = opacities.kappa_a_non_th[id_anut];
 
-    // non-thermal NUMBER absorption: identically zero -- NEPS and NMS move
+    // non-thermal NUMBER absorption: identically zero -- NEPS and NMAS move
     // neutrinos in energy, not in number, so the library computes no such term.
     // Left explicit so the caller's subtract-it-back-out step reads as intended.
     sigma_0_non_th_nue = 0.;
