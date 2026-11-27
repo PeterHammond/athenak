@@ -165,7 +165,7 @@ RadiationM1::RadiationM1(MeshBlockPack *ppack, ParameterInput *pin)
     nurates_params.use_iso = pin->GetOrAddBoolean("bns_nurates", "use_iso", true);
     if (pin->DoesParameterExist("bns_nurates", "use_inelastic_scatt")) {
       std::cerr << "Error: <bns_nurates>/use_inelastic_scatt has been renamed to "
-                   "use_inelastic_NEPS (as distinct from use_inelastic_NMS)"
+                   "use_inelastic_NEPS (as distinct from use_inelastic_NMAS)"
                 << std::endl;
       exit(EXIT_FAILURE);
     }
@@ -203,14 +203,14 @@ RadiationM1::RadiationM1(MeshBlockPack *ppack, ParameterInput *pin)
     if constexpr (ENABLE_MUONS){
       nurates_params.use_muonic_beta =
           pin->GetOrAddBoolean("bns_nurates", "use_muonic_beta", true);
-      nurates_params.use_inelastic_NMS =
-          pin->GetOrAddBoolean("bns_nurates", "use_inelastic_NMS", true);
+      nurates_params.use_inelastic_NMAS =
+          pin->GetOrAddBoolean("bns_nurates", "use_inelastic_NMAS", true);
       nurates_params.use_muon_decay =
           pin->GetOrAddBoolean("bns_nurates", "use_muon_decay", true);
       nurates_params.use_WM_muon_ab =
           pin->GetOrAddBoolean("bns_nurates", "use_WM_muon_ab", true);
-      nurates_params.use_SemiAnalytical_NMS =
-          pin->GetOrAddBoolean("bns_nurates", "use_SemiAnalytical_NMS", false);
+      nurates_params.use_SemiAnalytical_NMAS =
+          pin->GetOrAddBoolean("bns_nurates", "use_SemiAnalytical_NMAS", false);
     
       //Allocate and copy ubar tables for (anti)muon decay
       if (nurates_params.use_muon_decay) {
