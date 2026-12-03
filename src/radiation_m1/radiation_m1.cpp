@@ -230,6 +230,27 @@ RadiationM1::RadiationM1(MeshBlockPack *ppack, ParameterInput *pin)
         nurates_params.mudec_ubar_mu  = d_mu;
         nurates_params.mudec_ubar_amu = d_amu;
       }
+
+      //Allocate and copy kernel tables for NMAS
+      if (nurates_params.use_inelastic_NMAS && !nurates_params.use_SemiAnalytical_NMAS) {
+        namespace bn = bns_nurates;
+        constexpr int ntab = bn::NMAS_T_dims * bn::NMAS_mu_dims *
+                             bn::NMAS_w_dims * bn::NMAS_wp_dims;
+        auto to_device = [](const bn::BS_REAL *host, const std::string &label) {
+          Kokkos::View<bn::BS_REAL*, DevMemSpace> d(
+              Kokkos::view_alloc(Kokkos::WithoutInitializing, label), ntab);
+          Kokkos::View<const bn::BS_REAL*, Kokkos::HostSpace,
+                       Kokkos::MemoryTraits<Kokkos::Unmanaged>> h(host, ntab);
+          Kokkos::deep_copy(d, h);
+          return Kokkos::View<const bn::BS_REAL*, DevMemSpace>(d);
+        };
+        nurates_params.nmas_R1_mu  = to_device(bn::R1_muon_scattering,      "nmas_R1_mu");
+        nurates_params.nmas_R2_mu  = to_device(bn::R2_muon_scattering,      "nmas_R2_mu");
+        nurates_params.nmas_R3_mu  = to_device(bn::R3_muon_scattering,      "nmas_R3_mu");
+        nurates_params.nmas_R1_amu = to_device(bn::R1_anti_muon_scattering, "nmas_R1_amu");
+        nurates_params.nmas_R2_amu = to_device(bn::R2_anti_muon_scattering, "nmas_R2_amu");
+        nurates_params.nmas_R3_amu = to_device(bn::R3_anti_muon_scattering, "nmas_R3_amu");
+      }
     
     }
 

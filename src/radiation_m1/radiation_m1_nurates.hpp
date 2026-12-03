@@ -62,6 +62,9 @@ struct NuratesParams {
   Kokkos::View<const short*, DevMemSpace> mudec_ubar_mu;
   Kokkos::View<const short*, DevMemSpace> mudec_ubar_amu;
 
+  // NMAS kernel tables in device memory (empty if use_inelastic_NMAS=false)
+  Kokkos::View<const bns_nurates::BS_REAL*, DevMemSpace> nmas_R1_mu,  nmas_R2_mu,  nmas_R3_mu;
+  Kokkos::View<const bns_nurates::BS_REAL*, DevMemSpace> nmas_R1_amu, nmas_R2_amu, nmas_R3_amu;
 
   int eq_warmup_cycles;  // force use_equilibrium_distribution for the first
                          // this-many cycles on a fresh start, to avoid
@@ -762,12 +765,26 @@ void bns_nurates_wmuons(Real &nb, Real &temp, Real &yp, Real &yn, Real &mu_n, Re
       nurates_params.use_SemiAnalytical_NMAS ? bns_nurates::NMAS_SemiAnalytical
                                              : bns_nurates::NMAS_KernelInterp;
 
-  // Table pointers
+  // Table pointers for (anti)muon decay
   grey_op_params.kernel_pars.muon_decay_kernel_params.ubar_mu_table =
       nurates_params.mudec_ubar_mu.data();
   grey_op_params.kernel_pars.muon_decay_kernel_params.ubar_amu_table =
       nurates_params.mudec_ubar_amu.data();
 
+  // Table pointers for NMAS
+  grey_op_params.kernel_pars.inelastic_kernel_params.R1_mu_table =
+      nurates_params.nmas_R1_mu.data();
+  grey_op_params.kernel_pars.inelastic_kernel_params.R2_mu_table =
+      nurates_params.nmas_R2_mu.data();
+  grey_op_params.kernel_pars.inelastic_kernel_params.R3_mu_table =
+      nurates_params.nmas_R3_mu.data();
+  grey_op_params.kernel_pars.inelastic_kernel_params.R1_amu_table =
+      nurates_params.nmas_R1_amu.data();
+  grey_op_params.kernel_pars.inelastic_kernel_params.R2_amu_table =
+      nurates_params.nmas_R2_amu.data();
+  grey_op_params.kernel_pars.inelastic_kernel_params.R3_amu_table =
+      nurates_params.nmas_R3_amu.data();
+      
   // populate EOS quantities
   grey_op_params.eos_pars.nb = nb * unit_num_dens;  // [baryon/nm^3]
   grey_op_params.eos_pars.temp = temp;              // [MeV]
